@@ -1,0 +1,20 @@
+{
+  "name": "leadflow",
+  "version": "1.0.0",
+  "description": "LeadFlow - lead response, follow-up and appointment booking platform for service businesses",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --no-warnings server/index.js",
+    "seed": "node server/seed.js",
+    "test": "node --no-warnings test/smoke.js && node --no-warnings test/stripe.js",
+    "backup": "node --no-warnings server/backup.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

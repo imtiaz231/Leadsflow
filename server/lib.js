@@ -1,0 +1,15 @@
+const crypto=require('crypto'),db=require('./db');
+const SECRET=process.env.APP_SECRET||'dev-secret-change-me';
+const key=crypto.createHash('sha256').update(SECRET).digest();
+const now=()=>new Date().toISOString();
+const enc=t=>{const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',key,iv),e=Buffer.concat([c.update(t,'utf8'),c.final()]);return [iv,c.getAuthTag(),e].map(b=>b.toString('base64')).join('.')};
+const dec=s=>{const [iv,tag,e]=s.split('.').map(x=>Buffer.from(x,'base64')),d=crypto.createDecipheriv('aes-256-gcm',key,iv);d.setAuthTag(tag);return Buffer.concat([d.update(e),d.final()]).toString('utf8')};
+const audit=(org_id,user_id,action,detail)=>db.prepare('INSERT INTO audit_logs(org_id,user_id,action,detail,created_at) VALUES(?,?,?,?,?)').run(org_id||null,user_id||null,action,JSON.stringify(detail||{}),now());
+const activity=(org_id,lead_id,type,data)=>db.prepare('INSERT INTO activities(org_id,lead_id,type,data,created_at) VALUES(?,?,?,?,?)').run(org_id,lead_id,type,JSON.stringify(data||{}),now());
+const notify=(org_id,text,lead_id)=>db.prepare('INSERT INTO notifications(org_id,lead_id,text,created_at) VALUES(?,?,?,?)').run(org_id,lead_id||null,text,now());
+const rand=n=>crypto.randomBytes(n).toString('hex');
+const normPhone=p=>{if(!p)return null;const d=String(p).replace(/\D/g,'');if(d.length===10)return '+1'+d;if(d.length===11&&d[0]==='1')return '+'+d;return d.length>=8?'+'+d:null};
+const normEmail=e=>e?String(e).trim().toLowerCase()||null:null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unsubSig=(org,lead)=>crypto.createHmac('sha256',SECRET).update(`unsub:${org}:${lead}`).digest('hex').slice(0,32);
+module.exports={esc,unsubSig,SECRET,now,enc,dec,audit,activity,notify,rand,normPhone,normEmail};

@@ -1,0 +1,24 @@
+# Render.com blueprint (needs a paid instance: SQLite requires a persistent disk).
+services:
+  - type: web
+    name: leadflow
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    disk: {name: leadflow-data, mountPath: /data, sizeGB: 1}
+    envVars:
+      - {key: NODE_ENV, value: production}
+      - {key: TRUST_PROXY, value: "true"}
+      - {key: DB_FILE, value: /data/leadflow.db}
+      - {key: APP_URL, sync: false}
+      - {key: APP_SECRET, generateValue: true}
+      - {key: JWT_SECRET, generateValue: true}
+      - {key: SUPERADMIN_EMAIL, sync: false}
+      - {key: SUPERADMIN_PASSWORD, sync: false}
+      - {key: STRIPE_SECRET_KEY, sync: false}
+      - {key: STRIPE_WEBHOOK_SECRET, sync: false}
+      - {key: TWILIO_ACCOUNT_SID, sync: false}
+      - {key: TWILIO_AUTH_TOKEN, sync: false}
+      - {key: TWILIO_FROM_NUMBER, sync: false}
+      - {key: RESEND_API_KEY, sync: false}
+      - {key: EMAIL_FROM, sync: false}
